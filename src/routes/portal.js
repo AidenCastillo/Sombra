@@ -3,8 +3,12 @@ const crypto = require("node:crypto");
 const { verifyPassword } = require("../auth/passwords");
 const {
     COOKIE_NAME,
+    LEGACY_COOKIE_NAME,
+    decryptSessionPayload,
     readPortalSession,
     requirePortalLogin,
+    readSecurePortalSession,
+    sessionCookie,
 } = require("../middleware/portal-auth");
 
 const db = require("../db/portal_connection");

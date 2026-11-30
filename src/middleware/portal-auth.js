@@ -169,8 +169,11 @@ function requirePortalLogin(req, res, next) {
 
 module.exports = {
     COOKIE_NAME,
+    LEGACY_COOKIE_NAME,
+    decryptSessionPayload,
     readPortalSession,
     requirePortalLogin,
     readSecurePortalSession,
     requireSecurePortalLogin,
+    sessionCookie,
 };

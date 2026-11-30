@@ -3,6 +3,7 @@
 A simulated corporate environment and Capture the Flag (CTF) platform designed for hands-on cybersecurity training.
 
 Sombra provides a fictional corporate employee portal containing intentionally vulnerable training scenarios, alongside a separate CTF system for flag submissions, team scoring, and leaderboards.
+The CTF page also offers a download of `Analysis_Report.md`.
 
 ## 1. Technology Stack
 

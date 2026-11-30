@@ -58,6 +58,16 @@ test("CTF page uses its own layout and does not load portal reverse assets", asy
     assert.doesNotMatch(response.text, /portal-reverse\.js/);
 });
 
+test("CTF page provides an Analysis Report download", async () => {
+    const page = await request(app).get("/ctf").expect(200);
+
+    assert.match(page.text, /href="\/ctf\/report\/download"/);
+
+    const report = await request(app).get("/ctf/report/download").expect(200);
+    assert.match(report.headers["content-disposition"], /attachment/);
+    assert.match(report.text, /# Analysis Report/);
+});
+
 test("Portal live state endpoint exposes gamemaster telemetry", async () => {
     const response = await request(app).get("/portal/live-state").expect(200);
 

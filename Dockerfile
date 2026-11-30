@@ -20,6 +20,7 @@ RUN npm ci --omit=dev
 # Copy application source.
 COPY src ./src
 COPY public ./public
+COPY Analysis_Report.md ./Analysis_Report.md
 
 # Create persistent data directory.
 RUN mkdir -p /app/data

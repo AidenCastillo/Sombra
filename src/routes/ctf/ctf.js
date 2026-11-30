@@ -1,5 +1,7 @@
 const express = require("express");
 const crypto = require("node:crypto");
+const fs = require("node:fs").promises;
+const path = require("node:path");
 
 const router = express.Router();
 
@@ -16,6 +18,7 @@ const {
 const CTF_COOKIE_NAME = "ctf_session";
 const CTF_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
+const ANALYSIS_REPORT_PATH = path.join(__dirname, "../../../Analysis_Report.md");
 
 function readParticipantSession(req) {
     const cookie = (req.headers.cookie || "")
@@ -142,6 +145,12 @@ router.get("/ctf", (req, res) => {
         status: req.query.status || null,
         gamemaster: gamemaster,
         routes: gamemaster.showRoutes ? getVisibleRoutes(req.app) : [],
+    });
+});
+
+router.get("/ctf/report/download", (req, res, next) => {
+    res.download(ANALYSIS_REPORT_PATH, "Analysis_Report.md", (error) => {
+        if (error) next(error);
     });
 });
 
@@ -301,9 +310,6 @@ router.get("/ctf/end-game", (req, res) => {
         gamemaster,
     });
 });
-
-const fs = require("fs").promises;
-const path = require("path");
 
 const SURVEY_FILE = path.join(__dirname, "../../../data/survey_responses.json");
 router.post("/ctf/end-game", async (req, res) => {

@@ -79,6 +79,21 @@ h1 {
     max-width: 650px;
 }
 
+.report-download-button {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 11px 16px;
+    border-radius: 5px;
+    background: var(--purple);
+    color: white;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.report-download-button:hover {
+    background: #9333ea;
+}
+
 .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);

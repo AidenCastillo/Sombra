@@ -1,5 +1,5 @@
 
-FROM node:22-bookworm-slim
+FROM node:24-bookworm-slim
 
 WORKDIR /app
 
@@ -14,8 +14,8 @@ RUN apt-get update && apt-get install -y \
 # Copy package configuration.
 COPY package*.json ./
 
-# Install production dependencies.
-RUN npm install --omit=dev
+# Install the exact production dependencies from the lockfile.
+RUN npm ci --omit=dev
 
 # Copy application source.
 COPY src ./src

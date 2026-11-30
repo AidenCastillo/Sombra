@@ -16,8 +16,16 @@ app.set("views", path.join(__dirname, "views"));
 app.use(expressLayouts);
 app.set("layout", "layouts/corp");
 
-// Security headers.
-app.use(helmet());
+// This app serves HTTP directly, so don't upgrade its same-origin assets to HTTPS.
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                "upgrade-insecure-requests": null,
+            },
+        },
+    }),
+);
 
 // Parse incoming form data.
 app.use(

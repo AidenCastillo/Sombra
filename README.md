@@ -257,6 +257,38 @@ You can execute this using a SQLite client or a small Node.js script while the a
 
 Docker is intended for packaging and deploying Sombra consistently.
 
+### Run from WSL on your local network (without Docker)
+
+In the WSL `.env` file, set `HOST=0.0.0.0`, then start the app in WSL with
+`npm start` and leave it running. To forward your Windows computer's LAN
+address to the WSL instance, open **Administrator PowerShell** in the project
+folder and run this script with the computer's private IPv4 address from
+`ipconfig` (the Wi-Fi or Ethernet address, not the WSL address). Replace the
+example address with the actual address shown on your computer:
+
+```powershell
+.\scripts\Enable-WslLanAccess.ps1 -WindowsLanAddress 192.168.1.25
+```
+
+Other devices on the same trusted network can then open
+`http://192.168.1.25:3000`. If the WSL IP changes after a restart, run the
+script again. To remove the forwarding and its Private-profile firewall rule:
+
+```powershell
+.\scripts\Enable-WslLanAccess.ps1 -WindowsLanAddress 192.168.1.25 -Remove
+```
+
+Set-NetConnectionProfile -InterfaceAlias "Wi-Fi" -NetworkCategory Private
+.\scripts\Enable-WslLanAccess.ps1 -WindowsLanAddress 10.180.90.60
+
+This script only binds to the specified private IPv4 address and allows the
+port on the Windows Private firewall profile. Do not forward the port from
+your router to the internet.
+
+The Windows network profile must be **Private** for this firewall rule to
+apply. Only change a network's profile to Private if it is a network you trust;
+leave public or guest Wi-Fi set to Public.
+
 ### Build the image
 
 ```bash
@@ -274,6 +306,21 @@ docker compose build --no-cache
 ```bash
 docker compose up -d
 ```
+
+By default, Docker publishes the server only on this computer at
+`http://localhost:3000`. To allow devices on your local network to connect,
+set `SOMBRA_BIND_ADDRESS=0.0.0.0` in your `.env` file and recreate the
+container:
+
+```bash
+docker compose up -d --force-recreate
+```
+
+Then connect from another device using this computer's private LAN IP address,
+for example `http://192.168.1.25:3000`. Allow the port through your computer's
+firewall only for trusted local networks; do not port-forward it to the
+internet. Set `SOMBRA_BIND_ADDRESS=127.0.0.1` to return to localhost-only
+access.
 
 ### Build and start together
 
@@ -328,10 +375,10 @@ docker compose up -d --build
 ### Enter the running container
 
 ```bash
-docker compose exec blackout-lab sh
+docker compose exec sombra-lab sh
 ```
 
-If you rename the Compose service, replace `blackout-lab` with the new service name.
+If you rename the Compose service, replace `sombra-lab` with the new service name.
 
 ### Check Docker resource usage
 

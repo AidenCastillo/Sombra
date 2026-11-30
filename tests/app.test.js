@@ -36,6 +36,14 @@ test("Portal loads", async () => {
     assert.match(response.text, /Sombra Technologies/);
 });
 
+test("Content Security Policy does not upgrade HTTP assets to HTTPS", async () => {
+    const response = await request(app).get("/").expect(200);
+    const policy = response.headers["content-security-policy"];
+
+    assert.match(policy, /default-src 'self'/);
+    assert.doesNotMatch(policy, /upgrade-insecure-requests/);
+});
+
 test("Corp layout loads portal reverse assets", async () => {
     const response = await request(app).get("/").expect(200);
 

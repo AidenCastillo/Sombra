@@ -3,6 +3,7 @@ const router = express.Router();
 const { requirePortalLogin } = require("../../middleware/portal-utils");
 const { audit } = require("../../middleware/portal-utils");
 const db = require("../../db/portal_connection");
+const uploadLabDb = require("../../db/upload_lab_connection");
 const path = require("path");
 const upload = require("multer")();
 

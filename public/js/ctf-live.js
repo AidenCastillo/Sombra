@@ -148,16 +148,29 @@
         const seed = nonce || "SOMBRA";
         const a = (seed.charCodeAt(0) % 8) + 3;
         const b = (seed.charCodeAt(1) % 9) + 2;
-        const code =
-            (seed.replace(/[^A-Za-z0-9]/g, "").toUpperCase() + "SOMBRA").slice(0, 6);
+        const code = (
+            seed.replace(/[^A-Za-z0-9]/g, "").toUpperCase() + "SOMBRA"
+        ).slice(0, 6);
 
         if (round === 0) {
-            return { prompt: code, answer: code, label: "Round 1/3 · Enter the verification code" };
+            return {
+                prompt: code,
+                answer: code,
+                label: "Round 1/3 · Enter the verification code",
+            };
         }
         if (round === 1) {
-            return { prompt: `${a} + ${b} = ?`, answer: String(a + b), label: "Round 2/3 · Solve the security check" };
+            return {
+                prompt: `${a} + ${b} = ?`,
+                answer: String(a + b),
+                label: "Round 2/3 · Solve the security check",
+            };
         }
-        return { prompt: "SOMBRA-BLUE-7", answer: "SOMBRA-BLUE-7", label: "Round 3/3 · Transcribe the final phrase" };
+        return {
+            prompt: "SOMBRA-BLUE-7",
+            answer: "SOMBRA-BLUE-7",
+            label: "Round 3/3 · Transcribe the final phrase",
+        };
     }
 
     function updateReverseEffect(gamemaster) {
@@ -166,10 +179,7 @@
         const nonce = gamemaster.reverseNonce || "";
         const signature = `${effect}:${until}:${nonce}`;
 
-        document.body.classList.remove(
-            "reverse-scramble",
-            "reverse-throttle",
-        );
+        document.body.classList.remove("reverse-scramble", "reverse-throttle");
 
         const overlay = document.getElementById("reverse-overlay");
         const captchaPanel = document.getElementById("captcha-panel");
@@ -182,7 +192,8 @@
             overlay.hidden = true;
             captchaPanel.hidden = true;
             document.querySelectorAll(".flag-form button").forEach((button) => {
-                button.disabled = !participantUsername || Boolean(gamemaster.freezeMode);
+                button.disabled =
+                    !participantUsername || Boolean(gamemaster.freezeMode);
             });
             if (reverseCountdownTimer) {
                 window.clearInterval(reverseCountdownTimer);
@@ -207,16 +218,22 @@
             if (captchaSolvedSignature === signature) {
                 overlay.hidden = true;
                 captchaPanel.hidden = true;
-                document.querySelectorAll(".flag-form button").forEach((button) => {
-                    button.disabled = !participantUsername || Boolean(gamemaster.freezeMode);
-                });
+                document
+                    .querySelectorAll(".flag-form button")
+                    .forEach((button) => {
+                        button.disabled =
+                            !participantUsername ||
+                            Boolean(gamemaster.freezeMode);
+                    });
             } else {
                 overlay.hidden = false;
                 captchaPanel.hidden = false;
                 title.textContent = "Security Verification Required";
-                document.querySelectorAll(".flag-form button").forEach((button) => {
-                    button.disabled = true;
-                });
+                document
+                    .querySelectorAll(".flag-form button")
+                    .forEach((button) => {
+                        button.disabled = true;
+                    });
             }
         } else if (effect === "scramble") {
             overlay.hidden = true;
@@ -241,7 +258,10 @@
 
         if (reverseCountdownTimer) window.clearInterval(reverseCountdownTimer);
         reverseCountdownTimer = window.setInterval(() => {
-            const remaining = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+            const remaining = Math.max(
+                0,
+                Math.ceil((until - Date.now()) / 1000),
+            );
             countdown.textContent = remaining
                 ? `Countermeasure expires in ${remaining}s`
                 : "";
@@ -260,13 +280,18 @@
                     if (captchaRoundIndex >= 3) {
                         captchaSolvedSignature = signature;
                         overlay.hidden = true;
-                        document.querySelectorAll(".flag-form button").forEach((button) => {
-                            button.disabled = !participantUsername || Boolean(gamemaster.freezeMode);
-                        });
+                        document
+                            .querySelectorAll(".flag-form button")
+                            .forEach((button) => {
+                                button.disabled =
+                                    !participantUsername ||
+                                    Boolean(gamemaster.freezeMode);
+                            });
                         updateCtfState();
                     } else {
                         const next = getCaptchaRound(nonce, captchaRoundIndex);
-                        document.getElementById("captcha-code").textContent = next.prompt;
+                        document.getElementById("captcha-code").textContent =
+                            next.prompt;
                         copy.textContent = next.label;
                         answer.value = "";
                         answer.placeholder = "Enter answer";
@@ -315,6 +340,11 @@
             updateReverseEffect(state.gamemaster);
 
             renderRoutes(state.gamemaster, state.routes || []);
+
+            const endGameOverlay = document.getElementById("end-game-overlay");
+            if (endGameOverlay) {
+                endGameOverlay.hidden = !state.gamemaster.gameEnded;
+            }
         } catch {
             // A temporary network failure should not interrupt the page.
         }

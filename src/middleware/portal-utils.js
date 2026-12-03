@@ -167,6 +167,14 @@ function requirePortalLogin(req, res, next) {
     next();
 }
 
+function audit(req, userId, eventType, target, details) {
+    db.prepare(
+        `
+        INSERT INTO audit_events (actor_user_id, event_type, target, source_ip, details)
+        VALUES (?, ?, ?, ?, ?)
+    `,
+    ).run(userId || null, eventType, target, req.ip || null, details || null);
+}
 module.exports = {
     COOKIE_NAME,
     LEGACY_COOKIE_NAME,
@@ -176,4 +184,5 @@ module.exports = {
     readSecurePortalSession,
     requireSecurePortalLogin,
     sessionCookie,
+    audit,
 };

@@ -9,7 +9,7 @@ const {
     requirePortalLogin,
     readSecurePortalSession,
     sessionCookie,
-} = require("../middleware/portal-auth");
+} = require("../middleware/portal-utils");
 
 const db = require("../db/portal_connection");
 const ctfDb = require("../db/ctf_connection");

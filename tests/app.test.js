@@ -1,66 +1,39 @@
-const test = require("node:test");
+const { describe, test } = require("node:test");
 const assert = require("node:assert/strict");
 const request = require("supertest");
+const { app, cleanup } = require("../test-support/support-app");
 
-process.env.DB_PATH = "./data/test.sqlite";
+test.after(cleanup);
 
-const fs = require("node:fs");
-
-const dbPath = process.env.DB_PATH;
-
-try {
-    fs.unlinkSync(dbPath);
-} catch {}
-
-const Database = require("better-sqlite3");
-const db = new Database(dbPath);
-
-db.pragma("foreign_keys = ON");
-
-const portal_schema = fs.readFileSync("./src/db/portal_schema.sql", "utf8");
-const ctf_schema = fs.readFileSync("./src/db/ctf_schema.sql", "utf8");
-
-db.exec(portal_schema);
-db.exec(ctf_schema);
-
-require("../src/db/seed")(db);
-require("../src/db/seed_ctf")(db);
-
-db.close();
-
-const app = require("../src/app");
-
-test("Portal loads", async () => {
+describe("Application routes and HTTP behavior", () => {
+test("public portal renders with the corporate reverse assets", async () => {
     const response = await request(app).get("/").expect(200);
 
     assert.match(response.text, /Sombra Technologies/);
-});
-
-test("Content Security Policy does not upgrade HTTP assets to HTTPS", async () => {
-    const response = await request(app).get("/").expect(200);
-    const policy = response.headers["content-security-policy"];
-
-    assert.match(policy, /default-src 'self'/);
-    assert.doesNotMatch(policy, /upgrade-insecure-requests/);
-});
-
-test("Corp layout loads portal reverse assets", async () => {
-    const response = await request(app).get("/").expect(200);
-
     assert.match(response.text, /\/css\/portal-reverse\.css/);
     assert.match(response.text, /\/js\/portal-reverse\.js/);
 });
 
-test("CTF page uses its own layout and does not load portal reverse assets", async () => {
-    const response = await request(app).get("/ctf").expect(200);
+test("security headers identify the intended HTTP asset policy", async () => {
+    const response = await request(app).get("/").expect(200);
 
-    assert.doesNotMatch(response.text, /portal-reverse\.css/);
-    assert.doesNotMatch(response.text, /portal-reverse\.js/);
+    assert.equal(response.headers["x-powered-by"], undefined);
+    assert.match(response.headers["content-security-policy"], /default-src 'self'/);
+    assert.doesNotMatch(
+        response.headers["content-security-policy"],
+        /upgrade-insecure-requests/,
+    );
 });
 
-test("CTF page provides an Analysis Report download", async () => {
-    const page = await request(app).get("/ctf").expect(200);
+test("CTF page uses its own layout without portal reverse assets", async () => {
+    const response = await request(app).get("/ctf").expect(200);
 
+    assert.match(response.text, /Sombra/);
+    assert.doesNotMatch(response.text, /portal-reverse\.css|portal-reverse\.js/);
+});
+
+test("report download is linked and returned as an attachment", async () => {
+    const page = await request(app).get("/ctf").expect(200);
     assert.match(page.text, /href="\/ctf\/report\/download"/);
 
     const report = await request(app).get("/ctf/report/download").expect(200);
@@ -68,40 +41,33 @@ test("CTF page provides an Analysis Report download", async () => {
     assert.match(report.text, /# Analysis Report/);
 });
 
-test("Portal live state endpoint exposes gamemaster telemetry", async () => {
+test("portal live state returns defaults and is not cached", async () => {
     const response = await request(app).get("/portal/live-state").expect(200);
 
+    assert.equal(response.headers["cache-control"], "no-store");
     assert.equal(response.body.gamemaster.reverseEffect, "none");
-    assert.equal(typeof response.body.gamemaster.banner, "string");
+    assert.equal(response.body.gamemaster.banner, "");
+    assert.equal(response.body.gamemaster.freezeMode, false);
 });
 
-test("robots.txt exposes backup path", async () => {
-    const response = await request(app).get("/robots.txt").expect(200);
+test("robots and archive routes expose the expected challenge material", async () => {
+    const robots = await request(app).get("/robots.txt").expect(200);
+    assert.match(robots.text, /Disallow: \/backup\//);
 
-    assert.match(response.text, /Disallow: \/backup\//);
+    const index = await request(app).get("/backup/").expect(200);
+    assert.match(index.text, /Archive Directory/);
+
+    const archive = await request(app)
+        .get("/backup/it-archive-2024.html")
+        .expect(200);
+    assert.match(archive.text, /svc_archive/);
+    assert.match(archive.text, /ST-4930/);
 });
 
-test("Backup directory is accessible", async () => {
-    const response = await request(app).get("/backup/").expect(200);
+test("static assets are served and unknown routes return the app 404", async () => {
+    await request(app).get("/css/public.css").expect(200);
 
-    assert.match(response.text, /Archive Directory/);
+    const response = await request(app).get("/route-that-does-not-exist").expect(404);
+    assert.equal(response.text, "Page not found.");
 });
-
-// test("Archived report contains the flag", async () => {
-//     const response = await request(app)
-//         .get("/backup/it-archive-2024.html")
-//         .expect(200);
-
-//     assert.match(response.text, /SOMBRA\{backup_discovered_7f3a91c2\}/);
-
-//     assert.match(response.text, /svc_archive/);
-//     assert.match(response.text, /ST-4930/);
-// });
-
-// test("Backup report contains the flag", async () => {
-//     const response = await request(app)
-//         .get("/backup/backup-report")
-//         .expect(200);
-
-//     assert.match(response.text, /SOMBRA\{backup_report_12345678\}/);
-// });
+});

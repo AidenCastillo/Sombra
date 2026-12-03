@@ -1,0 +1,34 @@
+I reviewed the main routes, challenge registry, database setup, tests, Docker configuration, and project documentation. **The project has a solid lab foundation**, including separate portal/CTF databases, hashed flag storage, participant sessions, and a restrictive Docker setup. I did not change any files, and I left the existing worktree changes untouched.
+
+## Do these before the competition
+
+1. **Prevent students from joining another team by name.** Registration reuses an existing team when the submitted name matches. Add an instructor-issued invite code or another explicit team-join process, and test that a participant cannot join a team without permission. See `ctf.js`.
+
+2. **Remove production credential fallbacks.** The Game Master password and session-signing secret have defaults in the code. Require strong, configured secrets in production; add login rate limiting and protect instructor actions against CSRF. See `gamemaster.js` and `portal-utils.js`.
+
+3. **Make event controls actually enforce their labels.** The Game Master page has a “Game State” form posting to a route that does not appear to exist, and ending the game displays a notice but does not stop flag submissions. Implement or remove the controls; enforce game-ended and scoreboard visibility on the server, not just in the page. See `gamemaster.ejs` and `ctf.js`.
+
+4. **Fix and bound the upload challenge.** The upload handler references `uploadLabDb`, but `documents-route.js` does not import it. The route also lacks an upload-size limit. Fix the route, cap uploads, and verify the lab database remains isolated; it is deliberately executing uploaded content as SQL. See `upload_lab_connection.js`.
+
+5. **Verify every enabled challenge is solvable in the competition deployment.** The registry enables challenges whose supporting path needs checking. For example, the Remote Work flag is served by `telnet_server.py`, but the documented Docker setup does not package or expose that service. The Access Unauthorized Data flag also appears to need a clearer matching clue/path. For each enabled challenge, test the full student journey: clue → evidence → flag → accepted score. See `registry.js`, `Dockerfile`, and `compose.yaml`.
+
+6. **Expand the automated tests before relying on the scoreboard.** The current tests mostly check page rendering and a few routes; add cases for team registration/joining, login/logout, flag submission and scoring, freeze/end-game behavior, and each enabled challenge’s intended evidence path. See `app.test.js`.
+
+7. **Standardize the runtime and get a clean test run.** `npm test` currently stops before tests execute because the installed `better-sqlite3` binary is reported as an invalid Win32 application. Also align the Node version recommended in `README.md` with the version in the `Dockerfile`, then validate from a clean setup.
+
+8. **Prepare the event runbook.** Before students arrive: initialize a fresh database, test with a student account, confirm access is limited to the intended trusted network, make a backup and test restoring it, and have a clear reset/support procedure. Keep all employee identities and credentials synthetic and unique to this lab. The public report includes a login clue, so verify it cannot be mistaken for a real or reused credential; see `Analysis_Report.md`.
+
+## More challenge ideas
+
+For a high-school event, I’d favor a short progression with clear hints and a connected Sombra incident story:
+
+- **Email Clue Trail — beginner, 100 points:** Analyze a synthetic email and its headers to identify a suspicious sender and the next evidence location.
+- **Login Timeline — beginner, 100–150:** Use fictional authentication and audit logs to reconstruct which account was compromised and when.
+- **Packet Capture — beginner/intermediate, 150–200:** Analyze a supplied, offline PCAP for DNS lookups, HTTP metadata, or a clue in the traffic. You already have a Wireshark idea in the registry; finish and test that one before adding a duplicate.
+- **Document Metadata — beginner, 100:** Inspect a provided document’s metadata and revision details for a clue.
+- **API Access Rules — intermediate, 200:** Compare what a normal employee and an authorized role should be able to retrieve, with per-team synthetic data.
+- **Incident Reconstruction — capstone, 250–300:** Combine clues from the report, logs, email, and packet capture to produce a timeline and final flag.
+
+Keep challenges isolated from real systems and from other teams’ data. If you add shared-browser XSS or operating-system exercises, isolate them per team; don’t expose vulnerable services to the public internet.
+
+**One immediate caveat:** the test run was blocked by the local native-module error, so these findings are based on code inspection rather than a passing test suite.

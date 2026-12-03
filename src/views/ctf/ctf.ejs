@@ -32,10 +32,18 @@
 <div id="broadcast-banner" <%= gamemaster.banner ? "" : "hidden" %>>
     <%= gamemaster.banner %>
 </div>
-<div id="end-game" <%= gamemaster.gameEnded ? "" : "hidden" %>>
-    <h2>End Game</h2>
-    <p>The game has ended. No further submissions are allowed.</p>
-    <a href="/ctf/end-game" class="button">End Game Survey</a>
+<div id="end-game-overlay" class="fullscreen-modal" <%= gamemaster.gameEnded ? "" : "hidden" %>>
+    <div class="end-game-card">
+        <p class="eyebrow">EXERCISE TERMINATED</p>
+        <h2>Simulation Concluded</h2>
+        <p class="end-game-copy">
+            The Security Operations exercise has officially ended. Flag submissions and portal interactions are now locked.
+        </p>
+        
+        <div class="end-game-actions">
+            <a href="/ctf/end-game" class="button primary-cta">Proceed to Debrief & Survey</a>
+        </div>
+    </div>
 </div>
 
 <nav class="navbar">

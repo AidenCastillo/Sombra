@@ -18,7 +18,10 @@ const {
 const CTF_COOKIE_NAME = "ctf_session";
 const CTF_SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const ACTIVE_WINDOW_MS = 5 * 60 * 1000;
-const ANALYSIS_REPORT_PATH = path.join(__dirname, "../../../Analysis_Report.md");
+const ANALYSIS_REPORT_PATH = path.join(
+    __dirname,
+    "../../../Analysis_Report.md",
+);
 
 function readParticipantSession(req) {
     const cookie = (req.headers.cookie || "")
@@ -393,6 +396,9 @@ router.post("/ctf/submit", (req, res) => {
         return res.status(403).send("This participant is no longer active.");
     }
     const gamemaster = getGamemasterState(participant.team_id);
+    if (gamemaster.gameEnded) {
+        return redirect("game-ended");
+    }
     if (gamemaster.freezeMode) {
         return redirect("frozen");
     }

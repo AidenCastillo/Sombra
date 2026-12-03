@@ -388,19 +388,92 @@ footer {
     font-size: 13px;
 }
 
-#end-game {
-    background: red;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 23px;
-    margin-top: 20px;
+/* Full-screen overlay backdrop */
+.fullscreen-modal {
+    position: fixed;
+    inset: 0; /* Covers top, right, bottom, left */
+    z-index: 9999; /* Sits above banners and watch indicators */
+    background-color: rgba(10, 12, 16, 0.88);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    animation: fadeIn 0.3s ease-out forwards;
 }
 
-#end-game h2 {
-    margin-bottom: 10px;
+/* Respect the HTML hidden attribute even with display: flex */
+.fullscreen-modal[hidden] {
+    display: none;
 }
-#end-game p {
-    margin: 0;
+
+/* Modal content box */
+.end-game-card {
+    background-color: #131720;
+    border: 1px solid #2a3241;
+    border-top: 3px solid #ef4444; /* Alert red accent */
+    border-radius: 6px;
+    max-width: 480px;
+    width: 100%;
+    padding: 2.5rem 2rem;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+}
+
+.end-game-card .eyebrow {
+    color: #ef4444;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+}
+
+.end-game-card h2 {
+    color: #f8fafc;
+    font-size: 1.75rem;
+    margin: 0 0 1rem 0;
+}
+
+.end-game-copy {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+}
+
+/* Button styling */
+.end-game-actions .primary-cta {
+    display: inline-block;
+    width: 100%;
+    padding: 0.85rem 1.5rem;
+    background-color: #ef4444;
+    color: #ffffff;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 4px;
+    transition:
+        background-color 0.2s ease,
+        transform 0.1s ease;
+    box-sizing: border-box;
+}
+
+.end-game-actions .primary-cta:hover {
+    background-color: #dc2626;
+}
+
+.end-game-actions .primary-cta:active {
+    transform: scale(0.99);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 #reverse-overlay {
